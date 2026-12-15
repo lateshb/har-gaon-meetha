@@ -124,6 +124,7 @@ table.split td:last-child{text-align:right;font-weight:600}
   h1{font-size:28px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.verdict{margin:14px 0 4px;padding:12px 14px;border-radius:12px;font-size:15px;line-height:1.45}.verdict.ok{background:#E6F4E8;color:#1E5E2B}.verdict.warn{background:#FBEBD6;color:#7A4510}.verdict.bad{background:#FBE3E3;color:#8E1C1C}
 </style>
 </head>
 <body>
@@ -192,16 +193,23 @@ table.split td:last-child{text-align:right;font-weight:600}
     <section id="p-money" role="tabpanel" aria-labelledby="t-money" hidden>
       <div class="cols">
         <div>
-          <h1>What one route earns the hub</h1>
-          <p class="lede">A hub in Uttar Pradesh or Bihar, one rider, per working day. Pick a stage or move the sliders.</p>
-          <div class="presets" role="group" aria-label="Stage">
-            <button class="chip" data-p="y1" aria-pressed="true">Year 1</button>
-            <button class="chip" data-p="y2" aria-pressed="false">Year 2</button>
-            <button class="chip" data-p="m" aria-pressed="false">Mature</button>
+          <h1>Should this hub open?</h1>
+          <p class="lede">For the area sales manager picking the next hub. Choose the state, the stage and how many wholesale shops really switch to us; the page works out what the hub keeps each day.</p>
+          <p class="small"><b>State</b></p>
+          <div class="presets" role="group" aria-label="State">
+            <button class="chip st" data-s="0.8616" aria-pressed="true">UP or Bihar</button>
+            <button class="chip st" data-s="0.9142" aria-pressed="false">2028 states</button>
+            <button class="chip st" data-s="1" aria-pressed="false">Rest of India</button>
           </div>
-          <div class="field"><label for="drop">Average shop order <output id="oDrop"></output></label><input type="range" id="drop" min="500" max="2200" step="1"></div>
-          <div class="field"><label for="drops">Shops visited a day <output id="oDrops"></output></label><input type="range" id="drops" min="12" max="26" step="1"></div>
-          <div class="field"><label for="rate">Hub earns: 4% margin plus rural fee <output id="oRate"></output></label><input type="range" id="rate" min="4" max="7" step="0.5"></div>
+          <p class="small"><b>Stage</b></p>
+          <div class="presets" role="group" aria-label="Stage">
+            <button class="chip sg" data-p="y1" aria-pressed="true">Year 1</button>
+            <button class="chip sg" data-p="y2" aria-pressed="false">Year 2</button>
+            <button class="chip sg" data-p="m" aria-pressed="false">Mature</button>
+          </div>
+          <div class="field"><label for="keep">Wholesale shops that stay with us <output id="oKeep"></output></label><input type="range" id="keep" min="50" max="100" step="5" value="100"></div>
+          <div class="field"><label for="drops">Shops visited a day <output id="oDrops"></output></label><input type="range" id="drops" min="12" max="26" step="1" value="20"></div>
+          <div class="verdict" id="hubVerdict"></div>
         </div>
         <div>
           <div class="result" id="res"><div class="big" id="rDay"></div><div class="sub" id="rMonth"></div></div>
@@ -302,25 +310,31 @@ drawMap();
 /* ---------- money ---------- */
 const FIX = 12445/24 + 90/45*95 + 100 + 150;   // ₹958.5 a day
 const VAR = 14/365*0.12 + 0.005;               // credit + damage share
-const P = {y1:{drop:998,drops:20,rate:6}, y2:{drop:1275,drops:20,rate:6}, m:{drop:1473,drops:20,rate:5}};
+// UP/Bihar average shop order by stage (team model v6), scaled by each state's rural spend; each 10% of switched shops lost takes about ₹68 off the average order
+const P = {y1:{drop:998,rate:6,conv:681}, y2:{drop:1275,rate:6,conv:681}, m:{drop:1472.8,rate:5,conv:681}};
 const $ = id=>document.getElementById(id);
-function setPreset(k){ const p=P[k]; $('drop').value=p.drop; $('drops').value=p.drops; $('rate').value=p.rate;
-  document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed', c.dataset.p===k)); calc(); }
-document.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>setPreset(c.dataset.p)));
-['drop','drops','rate'].forEach(id=>$(id).addEventListener('input',()=>{document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed','false')); calc();}));
+let stage='y1', ratio=0.8616;
+document.querySelectorAll('.chip.sg').forEach(c=>c.addEventListener('click',()=>{stage=c.dataset.p; document.querySelectorAll('.chip.sg').forEach(x=>x.setAttribute('aria-pressed',x===c)); calc();}));
+document.querySelectorAll('.chip.st').forEach(c=>c.addEventListener('click',()=>{ratio=+c.dataset.s; document.querySelectorAll('.chip.st').forEach(x=>x.setAttribute('aria-pressed',x===c)); calc();}));
+['keep','drops'].forEach(id=>$(id).addEventListener('input',calc));
 function calc(){
-  const drop=+$('drop').value, drops=+$('drops').value, rate=+$('rate').value/100;
-  $('oDrop').textContent=inr(drop); $('oDrops').textContent=drops; $('oRate').textContent=($('rate').value)+'%';
+  const p=P[stage], keep=+$('keep').value/100, drops=+$('drops').value, rate=p.rate/100;
+  const drop=(p.drop-(1-keep)*p.conv)*ratio/0.8616;
+  $('oKeep').textContent=Math.round(keep*100)+'%'; $('oDrops').textContent=drops;
   const sales=drop*drops, earn=sales*rate, varc=sales*VAR, day=earn-varc-FIX, be=FIX/(drops*(rate-VAR));
-  $('rDay').textContent=(day>=0?'+':'−')+inr(Math.abs(day)).slice(0)+' a day';
+  $('rDay').textContent=(day>=0?'+':'−')+inr(Math.abs(day))+' a day';
   $('rMonth').textContent=(day>=0?'The hub keeps ':'The hub loses ')+inr(Math.abs(day*24))+' a month on this route, after paying the rider, fuel and credit.';
   $('res').className='result'+(day<0?' loss':'');
-  const lo=500, hi=2200, pos=v=>Math.max(0,Math.min(100,(v-lo)/(hi-lo)*100));
+  const v=$('hubVerdict');
+  if(day>=0){ v.className='verdict ok'; v.innerHTML='<b>Open it.</b> The route pays its own way at this stage.'; }
+  else if(stage==='y1' && day>-150){ v.className='verdict warn'; v.innerHTML='<b>Open with the top-up.</b> Mondelez covers '+inr(-day*24)+' a month for the first year from the ₹1.3 cr reserve, and the 85% check at month 6 decides if it stays.'; }
+  else { v.className='verdict bad'; v.innerHTML='<b>Hold.</b> Fill the beat with more switched shops or wait for the next wave before opening here.'; }
+  const lo=500, hi=2200, pos=x=>Math.max(0,Math.min(100,(x-lo)/(hi-lo)*100));
   $('be').style.left=pos(be)+'%'; $('beLab').textContent='break-even '+inr(be);
   $('you').style.left=pos(drop)+'%'; $('youLab').textContent='this route '+inr(drop);
-  $('split').innerHTML=`<tr><td>Route sales</td><td>${inr(sales)}</td></tr><tr><td>Hub earns at ${(rate*100).toFixed(1).replace('.0','')}%</td><td>${inr(earn)}</td></tr><tr><td>Rider, fuel, bike, hub overhead</td><td>−${inr(FIX)}</td></tr><tr><td>Credit and damage</td><td>−${inr(varc)}</td></tr><tr><td><b>Left for the hub</b></td><td style="color:${day<0?'var(--bad)':'var(--good)'}">${day<0?'−':'+'}${inr(Math.abs(day))}</td></tr>`;
+  $('split').innerHTML=`<tr><td>Average shop order</td><td>${inr(drop)}</td></tr><tr><td>Route sales (${drops} shops)</td><td>${inr(sales)}</td></tr><tr><td>Hub earns at ${p.rate}%</td><td>${inr(earn)}</td></tr><tr><td>Rider, fuel, bike, hub costs</td><td>−${inr(FIX)}</td></tr><tr><td>Credit and damage</td><td>−${inr(varc)}</td></tr><tr><td><b>Left for the hub</b></td><td style="color:${day<0?'var(--bad)':'var(--good)'}">${day<0?'−':'+'}${inr(Math.abs(day))}</td></tr>`;
 }
-setPreset('y1');
+calc();
 
 /* ---------- gates ---------- */
 const G = [
