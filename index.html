@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Meetha beat | Har Gaon Meetha</title>
+<meta name="description" content="How a village shop orders, how the rider's monthly beat runs, what the hub earns, and the gates each wave must clear.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --plum:#4F2170; --plum-2:#6B3A91; --lilac:#F3EEF7; --lilac-2:#E6DCEE;
+  --caramel:#D7862B; --caramel-2:#FBEBD9; --ink:#231A2C; --grey:#6A6470; --line:#E4DEE9;
+  --good:#2E7D32; --good-2:#E3F2E4; --bad:#C62828; --bad-2:#FBE4E4; --white:#FFFFFF;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:"Hind",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--white);font-size:17px;line-height:1.4;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--caramel);outline-offset:2px;border-radius:6px}
+.app{min-height:100vh;display:flex;flex-direction:column}
+/* header */
+.top{background:var(--plum);color:var(--white);padding:16px 18px 18px;position:relative;overflow:hidden}
+.top::after{content:"";position:absolute;right:-60px;top:-60px;width:180px;height:180px;border-radius:50%;border:18px solid rgba(215,134,43,.55)}
+.brand{font-weight:700;font-size:22px;letter-spacing:.2px;position:relative;z-index:1}
+.brand span{color:#F6C98E}
+.who{font-size:15px;opacity:.88;margin-top:2px;position:relative;z-index:1}
+/* tabs */
+.tabs{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);background:var(--white);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:20}
+.tab{border:0;background:none;padding:9px 4px 10px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:14px;color:var(--grey);cursor:pointer;min-height:58px}
+.tab svg{width:22px;height:22px}
+.tab[aria-selected=true]{color:var(--plum);font-weight:600}
+.tab[aria-selected=true] svg{color:var(--caramel)}
+main{flex:1;padding:16px 16px 140px;max-width:640px;width:100%;margin:0 auto}
+section[hidden]{display:none}
+h1{font-size:24px;line-height:1.15;margin:4px 0 4px;font-weight:700;color:var(--plum)}
+h2{font-size:18px;margin:22px 0 8px;font-weight:600}
+.lede{color:var(--grey);margin:0 0 14px;font-size:16px}
+.small{font-size:14px;color:var(--grey)}
+/* order list */
+.season{display:flex;gap:10px;align-items:center;background:var(--caramel-2);border-radius:12px;padding:10px 12px;margin-bottom:14px;font-size:15px}
+.season b{color:#8A4E10}
+.items{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.item{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.pack{width:44px;height:44px;border-radius:10px;display:grid;place-items:center;color:#fff;font-weight:700;font-size:14px}
+.item .name{font-weight:600;font-size:16px;line-height:1.2}
+.item .meta{font-size:14px;color:var(--grey)}
+.why{font-size:13px;color:var(--plum-2)}
+.step{display:flex;align-items:center;border:1px solid var(--line);border-radius:22px;overflow:hidden}
+.step button{width:40px;height:40px;border:0;background:var(--lilac);font-size:20px;font-weight:600;color:var(--plum);cursor:pointer}
+.step output{min-width:34px;text-align:center;font-weight:600}
+.dock{position:fixed;left:0;right:0;bottom:58px;padding:10px 16px calc(10px + env(safe-area-inset-bottom)*0);background:rgba(255,255,255,.96);border-top:1px solid var(--line);z-index:15}
+.dock-in{max-width:640px;margin:0 auto;display:flex;gap:12px;align-items:center}
+.sum{flex:1;line-height:1.15}
+.sum b{font-size:20px}
+.sum span{display:block;font-size:13px;color:var(--grey)}
+.cta{border:0;background:var(--plum);color:#fff;font-weight:600;border-radius:12px;padding:0 18px;min-height:48px;cursor:pointer;font-size:16px}
+.cta.ghost{background:var(--white);color:var(--plum);border:1.5px solid var(--plum)}
+.note{border-radius:12px;padding:12px 14px;margin-top:12px;font-size:15px}
+.note.ok{background:var(--good-2);color:#1E5B22}
+.note.warn{background:var(--bad-2);color:#8E1B1B}
+.note.info{background:var(--lilac)}
+.qr-row{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}
+/* beat */
+.beat-wrap{position:relative;background:var(--lilac);border-radius:18px;padding:8px}
+.beat-wrap svg{width:100%;height:auto;display:block}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 2px 0;font-size:14px;color:var(--grey)}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.stops{list-style:none;padding:0;margin:8px 0 0;border-top:1px solid var(--line)}
+.stops li{display:grid;grid-template-columns:30px 1fr auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+.stops .n{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:600;color:#fff}
+.stops .done{color:var(--grey);text-decoration:line-through}
+.tally{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.tally div{background:var(--white);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.tally b{display:block;font-size:20px;color:var(--plum)}
+.tally span{font-size:13px;color:var(--grey)}
+/* money */
+.presets{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:20px;padding:0 14px;min-height:40px;cursor:pointer;font-size:15px}
+.chip[aria-pressed=true]{border-color:var(--plum);background:var(--plum);color:#fff}
+.field{margin:14px 0}
+.field label{display:flex;justify-content:space-between;font-size:15px;font-weight:500}
+.field label output{font-weight:700;color:var(--plum)}
+input[type=range]{width:100%;accent-color:var(--plum);height:38px}
+.result{border-radius:16px;padding:16px;margin-top:6px;color:#fff;background:var(--plum)}
+.result.loss{background:var(--bad)}
+.result .big{font-size:34px;font-weight:700;line-height:1}
+.result .sub{font-size:15px;opacity:.92;margin-top:6px}
+.bar{position:relative;height:16px;background:var(--lilac-2);border-radius:8px;margin:40px 0 30px}
+.bar .be{position:absolute;top:-8px;bottom:-8px;width:3px;background:var(--bad)}
+.bar .be span{position:absolute;top:-22px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:13px;color:var(--bad);font-weight:600}
+.bar .you{position:absolute;top:-4px;width:24px;height:24px;margin-left:-12px;border-radius:50%;background:var(--caramel);border:3px solid #fff;box-shadow:0 0 0 1px var(--caramel)}
+.bar .you span{position:absolute;top:26px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:13px;font-weight:600}
+table.split{width:100%;border-collapse:collapse;font-size:15px;margin-top:8px}
+table.split td{padding:7px 0;border-bottom:1px solid var(--line)}
+table.split td:last-child{text-align:right;font-weight:600}
+/* gates */
+.gate{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0}
+.gate-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.gate-head b{font-size:16px}
+.badge{font-size:13px;font-weight:600;border-radius:14px;padding:3px 10px}
+.badge.pass{background:var(--good-2);color:var(--good)}
+.badge.fail{background:var(--bad-2);color:var(--bad)}
+.gate .row{display:flex;align-items:center;gap:10px;margin-top:8px}
+.gate input[type=number]{width:110px;min-height:42px;border:1.5px solid var(--line);border-radius:10px;padding:0 10px;font-size:17px}
+.verdict{margin-top:14px;border-radius:16px;padding:16px;font-weight:600;font-size:17px}
+.verdict.go{background:var(--good-2);color:#1E5B22}
+.verdict.hold{background:var(--bad-2);color:#8E1B1B}
+.src{font-size:13px;color:var(--grey);margin-top:18px}
+/* desktop */
+@media (min-width:900px){
+  body{font-size:16px}
+  .app{display:grid;grid-template-columns:240px 1fr;grid-template-rows:auto 1fr}
+  .top{grid-column:1/3;padding:20px 32px}
+  .tabs{position:sticky;top:0;grid-row:2;grid-template-columns:1fr;align-content:start;border-top:0;border-right:1px solid var(--line);height:calc(100vh - 86px);padding:18px 12px}
+  .tab{flex-direction:row;justify-content:flex-start;gap:12px;font-size:16px;padding:12px 14px;border-radius:12px;min-height:48px}
+  .tab[aria-selected=true]{background:var(--lilac)}
+  main{max-width:none;padding:24px 36px 48px}
+  .cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:36px;align-items:start}
+  .dock{position:sticky;bottom:auto;top:18px;border:1px solid var(--line);border-radius:16px;padding:16px;background:#fff}
+  .dock-in{flex-direction:column;align-items:stretch}
+  .cta{width:100%}
+  h1{font-size:28px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand">Har Gaon <span>Meetha</span></div>
+    <div class="who" id="who">Ramkishore General Store, Rampur, Sitapur district</div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button class="tab" role="tab" aria-selected="true" aria-controls="p-order" id="t-order">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h2l2 11h10l2-8H7"/><circle cx="10" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/></svg>Order</button>
+    <button class="tab" role="tab" aria-selected="false" aria-controls="p-beat" id="t-beat">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 18c-2-5 3-6 5-9s6-4 9 0"/><circle cx="5" cy="18" r="2"/><circle cx="19" cy="9" r="2"/></svg>Beat</button>
+    <button class="tab" role="tab" aria-selected="false" aria-controls="p-money" id="t-money">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 5h10M7 9h10M9 5c4 0 6 2 6 4s-2 4-6 4H7l7 7"/></svg>Hub money</button>
+    <button class="tab" role="tab" aria-selected="false" aria-controls="p-gates" id="t-gates">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>Gates</button>
+  </nav>
+
+  <main>
+    <!-- ORDER -->
+    <section id="p-order" role="tabpanel" aria-labelledby="t-order">
+      <div class="cols">
+        <div>
+          <h1>December order</h1>
+          <p class="lede">Built from what sold last month and the season. Change any line, then place the order on WhatsApp or here.</p>
+          <div class="season"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8A4E10" stroke-width="1.8"><path d="M12 3v18M3 12h18M6 6l12 12M18 6 6 18"/></svg><div><b>Winter:</b> bars are back on the van till March. From April the van carries only the heat-cleared range.</div></div>
+          <ul class="items" id="items"></ul>
+        </div>
+        <div>
+          <div class="dock"><div class="dock-in">
+            <div class="sum"><b id="tot">₹0</b><span id="totsub">shelf value</span></div>
+            <button class="cta" id="place">Place order</button>
+          </div></div>
+          <div id="placed" class="note ok" hidden></div>
+          <h2>Check a case</h2>
+          <p class="small">Every case carries a one-time code tied to one hub invoice. Scan it when the rider drops it.</p>
+          <div class="qr-row">
+            <button class="cta ghost" id="scan1">Scan this case</button>
+            <button class="cta ghost" id="scan2">Scan a copied code</button>
+          </div>
+          <div id="scanout"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BEAT -->
+    <section id="p-beat" role="tabpanel" aria-labelledby="t-beat" hidden>
+      <div class="cols">
+        <div>
+          <h1>Today's beat: 20 drops</h1>
+          <p class="lede">One rider on a two-wheeler, about 90 km. Half the stops are shops in new villages, half are bigger shops we took over from the wholesaler. Every shop gets one visit a month.</p>
+          <div class="beat-wrap"><svg id="map" viewBox="0 0 360 300" role="img" aria-label="Map of today's route around the hub"></svg></div>
+          <div class="legend"><span><i class="dot" style="background:var(--caramel)"></i>New-village shop</span><span><i class="dot" style="background:var(--plum)"></i>Taken over from wholesale</span><span><i class="dot" style="background:#fff;border:2px solid var(--good)"></i>Delivered</span></div>
+        </div>
+        <div>
+          <div class="tally"><div><b id="dDone">0</b><span>drops done</span></div><div><b id="dSales">₹0</b><span>sales so far</span></div><div><b id="dKm">0</b><span>km run</span></div></div>
+          <button class="cta" id="next" style="width:100%">Deliver next stop</button>
+          <ul class="stops" id="stops"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- MONEY -->
+    <section id="p-money" role="tabpanel" aria-labelledby="t-money" hidden>
+      <div class="cols">
+        <div>
+          <h1>What one route earns the hub</h1>
+          <p class="lede">A hub in Uttar Pradesh or Bihar, one rider, per working day. Pick a stage or move the sliders.</p>
+          <div class="presets" role="group" aria-label="Stage">
+            <button class="chip" data-p="y1" aria-pressed="true">Year 1</button>
+            <button class="chip" data-p="y2" aria-pressed="false">Year 2</button>
+            <button class="chip" data-p="m" aria-pressed="false">Mature</button>
+          </div>
+          <div class="field"><label for="drop">Average drop <output id="oDrop"></output></label><input type="range" id="drop" min="500" max="2200" step="1"></div>
+          <div class="field"><label for="drops">Drops a day <output id="oDrops"></output></label><input type="range" id="drops" min="12" max="26" step="1"></div>
+          <div class="field"><label for="rate">Hub earns: 4% margin plus rural fee <output id="oRate"></output></label><input type="range" id="rate" min="4" max="7" step="0.5"></div>
+        </div>
+        <div>
+          <div class="result" id="res"><div class="big" id="rDay"></div><div class="sub" id="rMonth"></div></div>
+          <div class="bar" id="bar"><div class="be" id="be"><span id="beLab"></span></div><div class="you" id="you"><span id="youLab"></span></div></div>
+          <table class="split" id="split"></table>
+          <p class="src">Rider at the Uttar Pradesh semi-skilled minimum wage of ₹12,445 a month over 24 route days; 90 km at 45 km a litre and ₹95 a litre; ₹100 bike upkeep and ₹150 hub overhead a day; 14 days of credit at 12%; 0.5% damage. Distributor margin of 3 to 5% (AICPDF, Business Standard 2025).</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- GATES -->
+    <section id="p-gates" role="tabpanel" aria-labelledby="t-gates" hidden>
+      <div class="cols">
+        <div>
+          <h1>Gate 1, March 2028</h1>
+          <p class="lede">Wave 2 opens only if the April 2027 hubs in UP and Bihar clear all four checks over their first 11 months. Enter a cluster's numbers to see the call.</p>
+          <div id="gates"></div>
+        </div>
+        <div>
+          <div class="verdict" id="verdict"></div>
+          <div class="note info" style="margin-top:14px">
+            <b>Gate 2, month 24:</b> villages buy ₹1,650 or more a month. <b>Exit:</b> a hub whose new villages are under ₹900 a month at month 12 stops adding villages and keeps only its converted shops.
+          </div>
+          <p class="src">Plan levels from the Har Gaon Meetha model: a UP or Bihar village buys about ₹3,170 a month at maturity (HCES 2023-24 spend at 86% of the national rural average), 40% of that in year 1.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+const inr = n => '₹' + Math.round(n).toLocaleString('en-IN');
+/* ---------- tabs ---------- */
+const tabs = [...document.querySelectorAll('.tab')];
+function show(id){ tabs.forEach(t=>{const on=t.getAttribute('aria-controls')===id; t.setAttribute('aria-selected',on); document.getElementById(t.getAttribute('aria-controls')).hidden=!on;}); window.scrollTo(0,0); if(location.hash!=='#'+id.slice(2)) history.replaceState(null,'','#'+id.slice(2)); }
+tabs.forEach(t=>t.addEventListener('click',()=>show(t.getAttribute('aria-controls'))));
+const h = location.hash.slice(1); if(['order','beat','money','gates'].includes(h)) show('p-'+h);
+
+/* ---------- order ---------- */
+const items = [
+  {n:'Dairy Milk ₹10', pk:'DM', c:'#4F2170', mrp:10, q:24, why:'Sold 22 last month'},
+  {n:'5 Star ₹5', pk:'5S', c:'#C9881F', mrp:5, q:30, why:'Sold 28 last month'},
+  {n:'Oreo ₹10', pk:'OR', c:'#1F4E9A', mrp:10, q:24, why:'Best seller in your village'},
+  {n:'Bournvita biscuits ₹10', pk:'BV', c:'#7A3B1F', mrp:10, q:12, why:'Chai-time pack'},
+  {n:'Eclairs jar, ₹1 each', pk:'EC', c:'#6B3A91', mrp:200, q:1, why:'Jar of 200; matches local toffee margin'},
+  {n:'Gems ₹10', pk:'GE', c:'#C62828', mrp:10, q:12, why:'Children buy with parents on haat day'},
+  {n:'Tang ₹10 pouch', pk:'TG', c:'#D7862B', mrp:10, q:12, why:'Keeps selling in any weather'}
+];
+const ul = document.getElementById('items');
+function drawItems(){
+  ul.innerHTML = items.map((it,i)=>`<li class="item"><div class="pack" style="background:${it.c}" aria-hidden="true">${it.pk}</div>
+    <div><div class="name">${it.n}</div><div class="meta">${it.q} × ${inr(it.mrp)} = ${inr(it.q*it.mrp)}</div><div class="why">${it.why}</div></div>
+    <div class="step"><button aria-label="Fewer ${it.n}" data-i="${i}" data-d="-1">−</button><output aria-live="polite">${it.q}</output><button aria-label="More ${it.n}" data-i="${i}" data-d="1">+</button></div></li>`).join('');
+  const tot = items.reduce((a,it)=>a+it.q*it.mrp,0);
+  document.getElementById('tot').textContent = inr(tot);
+  document.getElementById('totsub').textContent = 'shelf value; you earn about ' + inr(tot*0.10) + '; pay in 14 days';
+}
+ul.addEventListener('click',e=>{const b=e.target.closest('button[data-i]'); if(!b) return; const it=items[+b.dataset.i]; const step = it.mrp>=100?1:(it.mrp===5?10:6); it.q=Math.max(0,it.q+step*+b.dataset.d); drawItems(); document.getElementById('placed').hidden=true;});
+drawItems();
+document.getElementById('place').addEventListener('click',()=>{
+  const tot = items.reduce((a,it)=>a+it.q*it.mrp,0), p=document.getElementById('placed');
+  p.hidden=false; p.className='note ok';
+  p.innerHTML = `<b>Order placed: ${inr(tot)}.</b> The rider brings it on Thursday's beat. Your hub salesman will call on Monday.`;
+});
+function scan(copied){
+  const o=document.getElementById('scanout');
+  o.innerHTML = copied
+   ? `<div class="note warn"><b>This code was already scanned</b> at a shop in another district on 2 December. Do not accept the case. The hub has been told.</div>`
+   : `<div class="note ok"><b>Genuine case.</b> Code MDZ-SIT-0412-1187, invoiced to the Sitapur hub on 9 December. First scan.</div>`;
+}
+document.getElementById('scan1').addEventListener('click',()=>scan(false));
+document.getElementById('scan2').addEventListener('click',()=>scan(true));
+
+/* ---------- beat ---------- */
+const names = ['Rampur','Bhagwanpur','Kalyanpur','Sultanpur','Hasanpur','Maheshpur','Rasulpur','Devipur','Lakhanpur','Chandpur','Gopalpur','Shivpur','Bilaspur','Raipur','Madhopur','Nandgaon','Kishanpur','Ramnagar','Sarai','Pipri'];
+const stopsData = names.map((v,i)=>({v, conv:i%2===1, amt: i%2===1 ? 1300+((i*137)%180) : 560+((i*97)%160)}));
+const svg = document.getElementById('map');
+const cx=180, cy=150, pts = stopsData.map((s,i)=>{const a=-Math.PI/2+i*2*Math.PI/20; const r = s.conv?78:128; return [cx+Math.cos(a)*r*1.12, cy+Math.sin(a)*r*0.92];});
+let done = 0;
+function drawMap(){
+  let path = 'M'+cx+','+cy+' '+pts.map(p=>'L'+p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')+' L'+cx+','+cy;
+  svg.innerHTML = `<circle cx="${cx}" cy="${cy}" r="140" fill="none" stroke="#CDBBDD" stroke-dasharray="4 5"/>
+   <text x="${cx+102}" y="34" font-size="12" fill="#6B3A91">30 km</text>
+   <path d="${path}" fill="none" stroke="#D7862B" stroke-width="3" stroke-dasharray="7 6" stroke-linejoin="round"/>
+   ${pts.map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="${i<done?9:8}" fill="${i<done?'#fff':(stopsData[i].conv?'#4F2170':'#D7862B')}" stroke="${i<done?'#2E7D32':'#fff'}" stroke-width="${i<done?3:2}"/>`).join('')}
+   <circle cx="${cx}" cy="${cy}" r="26" fill="#4F2170"/><text x="${cx}" y="${cy+5}" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">Hub</text>
+   ${done<20?`<circle cx="${pts[done][0]}" cy="${pts[done][1]}" r="15" fill="none" stroke="#2E7D32" stroke-width="2"/>`:''}`;
+  document.getElementById('stops').innerHTML = stopsData.map((s,i)=>`<li><span class="n" style="background:${s.conv?'#4F2170':'#D7862B'}">${i+1}</span><span class="${i<done?'done':''}">${s.v}: ${s.conv?'big shop, taken over':'new-village shop'}</span><b>${inr(s.amt)}</b></li>`).join('');
+  const sales = stopsData.slice(0,done).reduce((a,s)=>a+s.amt,0);
+  document.getElementById('dDone').textContent = done;
+  document.getElementById('dSales').textContent = inr(sales);
+  document.getElementById('dKm').textContent = Math.round(done*4.5);
+  const btn=document.getElementById('next'); btn.textContent = done<20 ? 'Deliver stop '+(done+1)+': '+stopsData[done].v : 'Beat done. Start again';
+}
+document.getElementById('next').addEventListener('click',()=>{done = done<20?done+1:0; drawMap();});
+drawMap();
+
+/* ---------- money ---------- */
+const FIX = 12445/24 + 90/45*95 + 100 + 150;   // ₹958.5 a day
+const VAR = 14/365*0.12 + 0.005;               // credit + damage share
+const P = {y1:{drop:998,drops:20,rate:6}, y2:{drop:1275,drops:20,rate:6}, m:{drop:1473,drops:20,rate:5}};
+const $ = id=>document.getElementById(id);
+function setPreset(k){ const p=P[k]; $('drop').value=p.drop; $('drops').value=p.drops; $('rate').value=p.rate;
+  document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed', c.dataset.p===k)); calc(); }
+document.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>setPreset(c.dataset.p)));
+['drop','drops','rate'].forEach(id=>$(id).addEventListener('input',()=>{document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed','false')); calc();}));
+function calc(){
+  const drop=+$('drop').value, drops=+$('drops').value, rate=+$('rate').value/100;
+  $('oDrop').textContent=inr(drop); $('oDrops').textContent=drops; $('oRate').textContent=($('rate').value)+'%';
+  const sales=drop*drops, earn=sales*rate, varc=sales*VAR, day=earn-varc-FIX, be=FIX/(drops*(rate-VAR));
+  $('rDay').textContent=(day>=0?'+':'−')+inr(Math.abs(day)).slice(0)+' a day';
+  $('rMonth').textContent=(day>=0?'The hub keeps ':'The hub loses ')+inr(Math.abs(day*24))+' a month on this route, after paying the rider, fuel and credit.';
+  $('res').className='result'+(day<0?' loss':'');
+  const lo=500, hi=2200, pos=v=>Math.max(0,Math.min(100,(v-lo)/(hi-lo)*100));
+  $('be').style.left=pos(be)+'%'; $('beLab').textContent='break-even '+inr(be);
+  $('you').style.left=pos(drop)+'%'; $('youLab').textContent='this route '+inr(drop);
+  $('split').innerHTML=`<tr><td>Route sales</td><td>${inr(sales)}</td></tr><tr><td>Hub earns at ${(rate*100).toFixed(1).replace('.0','')}%</td><td>${inr(earn)}</td></tr><tr><td>Rider, fuel, bike, hub overhead</td><td>−${inr(FIX)}</td></tr><tr><td>Credit and damage</td><td>−${inr(varc)}</td></tr><tr><td><b>Left for the hub</b></td><td style="color:${day<0?'var(--bad)':'var(--good)'}">${day<0?'−':'+'}${inr(Math.abs(day))}</td></tr>`;
+}
+setPreset('y1');
+
+/* ---------- gates ---------- */
+const G = [
+  {k:'v', t:'Village sales a month', unit:'₹', need:1250, val:1266, help:'Plan level: 40% of the ₹3,170 a mature village buys'},
+  {k:'d', t:'Average drop on the route', unit:'₹', need:951, val:998, help:'Year-1 break-even of a UP or Bihar route'},
+  {k:'r', t:'Converted shops still ordering direct at month 6', unit:'%', need:85, val:85, help:'Bigger shops taken over from the wholesaler'},
+  {k:'o', t:'New shops that reorder within 3 months', unit:'%', need:70, val:70, help:'Shows the village keeps buying'}
+];
+function drawGates(){
+  $('gates').innerHTML = G.map((g,i)=>{const ok=g.val>=g.need; return `<div class="gate"><div class="gate-head"><b>${g.t}</b><span class="badge ${ok?'pass':'fail'}">${ok?'Clears':'Short'}</span></div>
+   <div class="row"><input type="number" inputmode="numeric" aria-label="${g.t}" data-i="${i}" value="${g.val}"><span class="small">needs ${g.unit==='₹'?inr(g.need)+' or more':g.need+'% or more'}</span></div><div class="small">${g.help}</div></div>`;}).join('');
+  const all=G.every(g=>g.val>=g.need), v=$('verdict');
+  v.className='verdict '+(all?'go':'hold');
+  v.textContent = all ? 'Release wave 2: 35,000 villages in six states from April 2028.' : 'Hold wave 2. Fix the short checks in UP and Bihar first; spend so far stays near ₹32 crore.';
+}
+$('gates').addEventListener('change',e=>{const i=e.target.dataset.i; if(i==null) return; G[+i].val=+e.target.value||0; drawGates();});
+drawGates();
+</script>
+</body>
+</html>
