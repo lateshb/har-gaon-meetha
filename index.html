@@ -161,7 +161,7 @@ table.split td:last-child{text-align:right;font-weight:600}
           </div></div>
           <div id="placed" class="note ok" hidden></div>
           <h2>Check a case</h2>
-          <p class="small">Every case carries a one-time code tied to one hub invoice. Scan it when the rider drops it.</p>
+          <p class="small">Every case carries a one-time code tied to one hub invoice. Scan it when the rider delivers it.</p>
           <div class="qr-row">
             <button class="cta ghost" id="scan1">Scan this case</button>
             <button class="cta ghost" id="scan2">Scan a copied code</button>
@@ -175,13 +175,13 @@ table.split td:last-child{text-align:right;font-weight:600}
     <section id="p-beat" role="tabpanel" aria-labelledby="t-beat" hidden>
       <div class="cols">
         <div>
-          <h1>Today's beat: 20 drops</h1>
+          <h1>Today's beat: 20 shops</h1>
           <p class="lede">One rider on a two-wheeler, about 90 km. Half the stops are shops in new villages, half are bigger shops we took over from the wholesaler. Every shop gets one visit a month.</p>
           <div class="beat-wrap"><svg id="map" viewBox="0 0 360 300" role="img" aria-label="Map of today's route around the hub"></svg></div>
           <div class="legend"><span><i class="dot" style="background:var(--caramel)"></i>New-village shop</span><span><i class="dot" style="background:var(--plum)"></i>Taken over from wholesale</span><span><i class="dot" style="background:#fff;border:2px solid var(--good)"></i>Delivered</span></div>
         </div>
         <div>
-          <div class="tally"><div><b id="dDone">0</b><span>drops done</span></div><div><b id="dSales">₹0</b><span>sales so far</span></div><div><b id="dKm">0</b><span>km run</span></div></div>
+          <div class="tally"><div><b id="dDone">0</b><span>shops visited</span></div><div><b id="dSales">₹0</b><span>sales so far</span></div><div><b id="dKm">0</b><span>km run</span></div></div>
           <button class="cta" id="next" style="width:100%">Deliver next stop</button>
           <ul class="stops" id="stops"></ul>
         </div>
@@ -199,8 +199,8 @@ table.split td:last-child{text-align:right;font-weight:600}
             <button class="chip" data-p="y2" aria-pressed="false">Year 2</button>
             <button class="chip" data-p="m" aria-pressed="false">Mature</button>
           </div>
-          <div class="field"><label for="drop">Average drop <output id="oDrop"></output></label><input type="range" id="drop" min="500" max="2200" step="1"></div>
-          <div class="field"><label for="drops">Drops a day <output id="oDrops"></output></label><input type="range" id="drops" min="12" max="26" step="1"></div>
+          <div class="field"><label for="drop">Average shop order <output id="oDrop"></output></label><input type="range" id="drop" min="500" max="2200" step="1"></div>
+          <div class="field"><label for="drops">Shops visited a day <output id="oDrops"></output></label><input type="range" id="drops" min="12" max="26" step="1"></div>
           <div class="field"><label for="rate">Hub earns: 4% margin plus rural fee <output id="oRate"></output></label><input type="range" id="rate" min="4" max="7" step="0.5"></div>
         </div>
         <div>
@@ -325,7 +325,7 @@ setPreset('y1');
 /* ---------- gates ---------- */
 const G = [
   {k:'v', t:'Village sales a month', unit:'₹', need:1250, val:1266, help:'Plan level: 40% of the ₹3,170 a mature village buys'},
-  {k:'d', t:'Average drop on the route', unit:'₹', need:951, val:998, help:'Year-1 break-even of a UP or Bihar route'},
+  {k:'d', t:'Average shop order on the route', unit:'₹', need:951, val:998, help:'Year-1 break-even of a UP or Bihar route'},
   {k:'r', t:'Converted shops still ordering direct at month 6', unit:'%', need:85, val:85, help:'Bigger shops taken over from the wholesaler'},
   {k:'o', t:'New shops that reorder within 3 months', unit:'%', need:70, val:70, help:'Shows the village keeps buying'}
 ];
