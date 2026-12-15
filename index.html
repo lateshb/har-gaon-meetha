@@ -142,7 +142,7 @@ table.split td:last-child{text-align:right;font-weight:600}
     <button class="tab" role="tab" aria-selected="false" aria-controls="p-money" id="t-money">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 5h10M7 9h10M9 5c4 0 6 2 6 4s-2 4-6 4H7l7 7"/></svg>Hub money</button>
     <button class="tab" role="tab" aria-selected="false" aria-controls="p-gates" id="t-gates">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>Gates</button>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>Checks</button>
   </nav>
 
   <main>
@@ -177,9 +177,9 @@ table.split td:last-child{text-align:right;font-weight:600}
       <div class="cols">
         <div>
           <h1>Today's beat: 20 shops</h1>
-          <p class="lede">One rider on a two-wheeler, about 90 km. Half the stops are shops in new villages, half are bigger shops we took over from the wholesaler. Every shop gets one visit a month.</p>
+          <p class="lede">One rider on an electric cargo three-wheeler, about 90 km. Half the stops are shops in new villages, half are shops the hub already sells to. Every shop gets one visit a month.</p>
           <div class="beat-wrap"><svg id="map" viewBox="0 0 360 300" role="img" aria-label="Map of today's route around the hub"></svg></div>
-          <div class="legend"><span><i class="dot" style="background:var(--caramel)"></i>New-village shop</span><span><i class="dot" style="background:var(--plum)"></i>Taken over from wholesale</span><span><i class="dot" style="background:#fff;border:2px solid var(--good)"></i>Delivered</span></div>
+          <div class="legend"><span><i class="dot" style="background:var(--caramel)"></i>New-village shop</span><span><i class="dot" style="background:var(--plum)"></i>Hub's existing shop</span><span><i class="dot" style="background:#fff;border:2px solid var(--good)"></i>Delivered</span></div>
         </div>
         <div>
           <div class="tally"><div><b id="dDone">0</b><span>shops visited</span></div><div><b id="dSales">₹0</b><span>sales so far</span></div><div><b id="dKm">0</b><span>km run</span></div></div>
@@ -194,7 +194,7 @@ table.split td:last-child{text-align:right;font-weight:600}
       <div class="cols">
         <div>
           <h1>Should this hub open?</h1>
-          <p class="lede">For the area sales manager picking the next hub. Choose the state, the stage and how many wholesale shops really switch to us; the page works out what the hub keeps each day.</p>
+          <p class="lede">For the area sales manager picking the next hub. Choose the state, the stage and how many of the hub's existing shops stay on the route; the page works out what the hub keeps each day.</p>
           <p class="small"><b>State</b></p>
           <div class="presets" role="group" aria-label="State">
             <button class="chip st" data-s="0.8616" aria-pressed="true">UP or Bihar</button>
@@ -207,7 +207,7 @@ table.split td:last-child{text-align:right;font-weight:600}
             <button class="chip sg" data-p="y2" aria-pressed="false">Year 2</button>
             <button class="chip sg" data-p="m" aria-pressed="false">Mature</button>
           </div>
-          <div class="field"><label for="keep">Wholesale shops that stay with us <output id="oKeep"></output></label><input type="range" id="keep" min="50" max="100" step="5" value="100"></div>
+          <div class="field"><label for="keep">Hub's existing shops still on the route <output id="oKeep"></output></label><input type="range" id="keep" min="50" max="100" step="5" value="100"></div>
           <div class="field"><label for="drops">Shops visited a day <output id="oDrops"></output></label><input type="range" id="drops" min="12" max="26" step="1" value="20"></div>
           <div class="verdict" id="hubVerdict"></div>
         </div>
@@ -215,7 +215,7 @@ table.split td:last-child{text-align:right;font-weight:600}
           <div class="result" id="res"><div class="big" id="rDay"></div><div class="sub" id="rMonth"></div></div>
           <div class="bar" id="bar"><div class="be" id="be"><span id="beLab"></span></div><div class="you" id="you"><span id="youLab"></span></div></div>
           <table class="split" id="split"></table>
-          <p class="src">Rider at the Uttar Pradesh semi-skilled minimum wage of ₹12,445 a month over 24 route days; 90 km at 45 km a litre and ₹95 a litre; ₹100 bike upkeep and ₹150 hub overhead a day; 14 days of credit at 12%; 0.5% damage. Distributor margin of 3 to 5% (AICPDF, Business Standard 2025).</p>
+          <p class="src">Rider at the Uttar Pradesh semi-skilled minimum wage of ₹12,445 a month over 24 route days; an electric cargo three-wheeler at ₹1.57 lakh paid over 36 months at 12%, ₹60 upkeep and 6.3 kWh at ₹8 a day; ₹150 hub overhead a day; 14 days of credit at 12%; 0.5% damage. Hub margin 4% (distributors earn 3 to 5%, AICPDF, Business Standard 2025) plus a rural fee of 3% in year 1, 2% in year 2, then 1%.</p>
         </div>
       </div>
     </section>
@@ -224,14 +224,14 @@ table.split td:last-child{text-align:right;font-weight:600}
     <section id="p-gates" role="tabpanel" aria-labelledby="t-gates" hidden>
       <div class="cols">
         <div>
-          <h1>Gate 1, March 2028</h1>
+          <h1>Check 1, March 2028</h1>
           <p class="lede">Wave 2 opens only if the April 2027 hubs in UP and Bihar clear all four checks over their first 11 months. Enter a cluster's numbers to see the call.</p>
           <div id="gates"></div>
         </div>
         <div>
           <div class="verdict" id="verdict"></div>
           <div class="note info" style="margin-top:14px">
-            <b>Gate 2, month 24:</b> villages buy ₹1,650 or more a month. <b>Exit:</b> a hub whose new villages are under ₹900 a month at month 12 stops adding villages and keeps only its converted shops.
+            <b>Check 2, month 24:</b> villages buy ₹1,660 or more a month. <b>Exit:</b> a hub whose new villages are under ₹890 a month at month 12 stops adding villages and keeps only its existing shops.
           </div>
           <p class="src">Plan levels from the Har Gaon Meetha model: a UP or Bihar village buys about ₹3,170 a month at maturity (HCES 2023-24 spend at 86% of the national rural average), 40% of that in year 1.</p>
         </div>
@@ -308,10 +308,11 @@ document.getElementById('next').addEventListener('click',()=>{done = done<20?don
 drawMap();
 
 /* ---------- money ---------- */
-const FIX = 12445/24 + 90/45*95 + 100 + 150;   // ₹958.5 a day
+const LOADER = 157000*0.01/(1-Math.pow(1.01,-36))/24 + 60;   // e-loader instalment + upkeep a day
+const FIX = 12445/24 + 90*0.07*8 + LOADER + 150;   // about ₹996 a day
 const VAR = 14/365*0.12 + 0.005;               // credit + damage share
-// UP/Bihar average shop order by stage (team model v6), scaled by each state's rural spend; each 10% of switched shops lost takes about ₹68 off the average order
-const P = {y1:{drop:998,rate:6,conv:681}, y2:{drop:1275,rate:6,conv:681}, m:{drop:1472.8,rate:5,conv:681}};
+// UP/Bihar average shop order by stage (team model v7), scaled by each state's rural spend; each 10% of switched shops lost takes about ₹68 off the average order
+const P = {y1:{drop:998.09,rate:7,conv:681.6}, y2:{drop:1275.02,rate:6,conv:681.6}, m:{drop:1472.82,rate:5,conv:681.6}};
 const $ = id=>document.getElementById(id);
 let stage='y1', ratio=0.8616;
 document.querySelectorAll('.chip.sg').forEach(c=>c.addEventListener('click',()=>{stage=c.dataset.p; document.querySelectorAll('.chip.sg').forEach(x=>x.setAttribute('aria-pressed',x===c)); calc();}));
@@ -323,12 +324,11 @@ function calc(){
   $('oKeep').textContent=Math.round(keep*100)+'%'; $('oDrops').textContent=drops;
   const sales=drop*drops, earn=sales*rate, varc=sales*VAR, day=earn-varc-FIX, be=FIX/(drops*(rate-VAR));
   $('rDay').textContent=(day>=0?'+':'−')+inr(Math.abs(day))+' a day';
-  $('rMonth').textContent=(day>=0?'The hub keeps ':'The hub loses ')+inr(Math.abs(day*24))+' a month on this route, after paying the rider, fuel and credit.';
+  $('rMonth').textContent=(day>=0?'The hub keeps ':'The hub loses ')+inr(Math.abs(day*24))+' a month on this route, after paying the rider, e-loader and credit.';
   $('res').className='result'+(day<0?' loss':'');
   const v=$('hubVerdict');
   if(day>=0){ v.className='verdict ok'; v.innerHTML='<b>Open it.</b> The route pays its own way at this stage.'; }
-  else if(stage==='y1' && day>-150){ v.className='verdict warn'; v.innerHTML='<b>Open with the top-up.</b> Mondelez covers '+inr(-day*24)+' a month for the first year from the ₹1.3 cr reserve, and the 85% check at month 6 decides if it stays.'; }
-  else { v.className='verdict bad'; v.innerHTML='<b>Hold.</b> Fill the beat with more switched shops or wait for the next wave before opening here.'; }
+  else { v.className='verdict bad'; v.innerHTML='<b>Hold.</b> The route would lose '+inr(-day*24)+' a month. Add more of the hub\'s shops to the beat, or wait for the next wave.'; }
   const lo=500, hi=2200, pos=x=>Math.max(0,Math.min(100,(x-lo)/(hi-lo)*100));
   $('be').style.left=pos(be)+'%'; $('beLab').textContent='break-even '+inr(be);
   $('you').style.left=pos(drop)+'%'; $('youLab').textContent='this route '+inr(drop);
@@ -338,9 +338,9 @@ calc();
 
 /* ---------- gates ---------- */
 const G = [
-  {k:'v', t:'Village sales a month', unit:'₹', need:1250, val:1266, help:'Plan level: 40% of the ₹3,170 a mature village buys'},
-  {k:'d', t:'Average shop order on the route', unit:'₹', need:951, val:998, help:'Year-1 break-even of a UP or Bihar route'},
-  {k:'r', t:'Converted shops still ordering direct at month 6', unit:'%', need:85, val:85, help:'Bigger shops taken over from the wholesaler'},
+  {k:'v', t:'Village sales a month', unit:'₹', need:1250, val:1266, help:'Plan level: 40% of the ₹3,165 a mature village buys'},
+  {k:'d', t:'Average shop order on the route', unit:'₹', need:825, val:998, help:'Year-1 break-even of a UP or Bihar route'},
+  {k:'r', t:'Hub\'s existing shops still on the route at month 6', unit:'%', need:85, val:85, help:'Shops that bought from the hub over the counter before'},
   {k:'o', t:'New shops that reorder within 3 months', unit:'%', need:70, val:70, help:'Shows the village keeps buying'}
 ];
 function drawGates(){
